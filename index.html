@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arquitectura Tecnológica — Hospital Universitario</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg2: #ffffff;
+      --bg3: #f1f5f9;
+      --surface: #ffffff;
+      --surface2: #f8fafc;
+      --border: rgba(15, 23, 42, 0.08);
+      --border2: rgba(15, 23, 42, 0.15);
+      --accent: #2563eb;
+      --accent2: #1d4ed8;
+      --accent3: #059669;
+      --accent4: #ea580c;
+      --accent5: #7c3aed;
+      --text: #0f172a;
+      --text2: #475569;
+      --text3: #94a3b8;
+      --green: #059669;
+      --green-bg: rgba(5, 150, 105, 0.08);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.08);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.08);
+      --blue-bg: rgba(37, 99, 235, 0.08);
+      --purple: #7c3aed;
+      --purple-bg: rgba(124, 58, 237, 0.08);
+      --font: 'DM Sans', sans-serif;
+      --mono: 'DM Mono', monospace;
+      --radius: 10px;
+      --radius-lg: 16px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Grid background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(37, 99, 235, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37, 99, 235, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Glow orbs ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.25;
+    }
+
+    .orb-1 {
+      width: 600px;
+      height: 600px;
+      background: #e0f2fe;
+      top: -200px;
+      left: -200px;
+    }
+
+    .orb-2 {
+      width: 400px;
+      height: 400px;
+      background: #f0f9ff;
+      bottom: -100px;
+      right: -100px;
+    }
+
+    .orb-3 {
+      width: 300px;
+      height: 300px;
+      background: #f5f3ff;
+      top: 40%;
+      left: 60%;
+    }
+
+    /* ── Layout ── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 48px 0 40px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+
+    .header-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      background: var(--blue-bg);
+      border: 1px solid var(--border2);
+      padding: 4px 12px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+      letter-spacing: 0.05em;
+    }
+
+    .header-tag::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: scale(0.8);
+      }
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 42px);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .header-sub {
+      font-size: 15px;
+      color: var(--text2);
+      max-width: 680px;
+    }
+
+    /* ── KPI strip ── */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      font-family: var(--mono);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Section titles ── */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Layer cards ── */
+    .layer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .layer:hover {
+      border-color: var(--border2);
+    }
+
+    .layer-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 24px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+
+    .layer-header:hover {
+      background: rgba(37, 99, 235, 0.02);
+    }
+
+    .layer-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .layer-meta {
+      flex: 1;
+    }
+
+    .layer-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .layer-desc {
+      font-size: 12px;
+      color: var(--text2);
+      margin-top: 2px;
+    }
+
+    .layer-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 3px 10px;
+      border-radius: 100px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+
+    .layer-chevron {
+      color: var(--text3);
+      font-size: 12px;
+      transition: transform 0.3s;
+    }
+
+    .layer.open .layer-chevron {
+      transform: rotate(180deg);
+    }
+
+    .layer-body {
+      display: none;
+      padding: 0 24px 24px;
+    }
+
+    .layer.open .layer-body {
+      display: block;
+    }
+
+    /* ── Component grid ── */
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .comp-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .comp-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+
+    .comp-card:hover {
+      border-color: var(--accent);
+      background: var(--bg3);
+      transform: translateY(-1px);
+    }
+
+    .comp-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .comp-card.active {
+      border-color: var(--accent);
+      background: var(--bg2);
+    }
+
+    .comp-card.active::before {
+      transform: scaleX(1);
+    }
+
+    .comp-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .comp-desc {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 100px;
+      font-family: var(--mono);
+    }
+
+    .badge-blue {
+      background: var(--blue-bg);
+      color: var(--accent);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+    }
+
+    .badge-green {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(5, 150, 105, 0.2);
+    }
+
+    .badge-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid rgba(217, 119, 6, 0.2);
+    }
+
+    .badge-red {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid rgba(220, 38, 38, 0.2);
+    }
+
+    .badge-purple {
+      background: var(--purple-bg);
+      color: var(--purple);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+    }
+
+    /* ── Detail panel ── */
+    .detail-panel {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-top: 4px;
+      display: none;
+      animation: slide-in 0.25s ease;
+    }
+
+    .detail-panel.open {
+      display: block;
+    }
+
+    @keyframes slide-in {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .detail-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .close-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text3);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: var(--mono);
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .close-btn:hover {
+      color: var(--text);
+      border-color: var(--border2);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .detail-item-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .detail-item-title::before {
+      content: '';
+      width: 4px;
+      height: 4px;
+      background: var(--accent3);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .detail-item-text {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+
+    /* ── DRP phases ── */
+    .drp-phases {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .drp-phase {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      position: relative;
+    }
+
+    .drp-phase::after {
+      content: '→';
+      position: absolute;
+      right: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text3);
+      font-size: 12px;
+      z-index: 1;
+    }
+
+    .drp-phase:last-child::after {
+      display: none;
+    }
+
+    .drp-phase-num {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text3);
+      margin-bottom: 4px;
+    }
+
+    .drp-phase-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .drp-phase-time {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .drp-phase-text {
+      font-size: 11px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    /* ── Connector ── */
+    .connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      height: 30px;
+      margin: 4px 0;
+    }
+
+    .conn-line {
+      flex: 1;
+      max-width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border2));
+    }
+
+    .conn-line.right {
+      background: linear-gradient(90deg, var(--border2), transparent);
+    }
+
+    .conn-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text3);
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── RPA process flow ── */
+    .rpa-flow {
+      display: flex;
+      gap: 0;
+      margin-top: 12px;
+      overflow-x: auto;
+    }
+
+    .rpa-step {
+      flex: 1;
+      min-width: 130px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: none;
+      padding: 12px 14px;
+      position: relative;
+    }
+
+    .rpa-step:last-child {
+      border-right: 1px solid var(--border);
+      border-radius: 0 var(--radius) var(--radius) 0;
+    }
+
+    .rpa-step:first-child {
+      border-radius: var(--radius) 0 0 var(--radius);
+    }
+
+    .rpa-step-num {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--accent3);
+      margin-bottom: 4px;
+    }
+
+    .rpa-step-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .rpa-step-text {
+      font-size: 10px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    /* ── DevSecOps pipeline ── */
+    .pipeline {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pipe-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      flex: 1;
+      min-width: 100px;
+      position: relative;
+    }
+
+    .pipe-stage-name {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .pipe-stage-tools {
+      font-size: 10px;
+      color: var(--text2);
+    }
+
+    .pipe-arrow {
+      display: flex;
+      align-items: center;
+      color: var(--text3);
+      font-size: 14px;
+      flex-shrink: 0;
+      align-self: center;
+    }
+
+    /* ── Cluster diagram ── */
+    .cluster-viz {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .cluster-node {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .cluster-node-icon {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .cluster-node-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .cluster-node-loc {
+      font-size: 10px;
+      color: var(--text2);
+    }
+
+    .cluster-node.primary {
+      border-color: var(--accent2);
+    }
+
+    .cluster-node.secondary {
+      border-color: rgba(5, 150, 105, 0.3);
+    }
+
+    .cluster-node.cloud {
+      border-color: rgba(124, 58, 237, 0.3);
+    }
+
+    /* ── Backup 3-2-1 ── */
+    .backup-321 {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .backup-tier {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      border-top: 3px solid;
+    }
+
+    .backup-tier-num {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 500;
+    }
+
+    .backup-tier-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 4px 0 2px;
+    }
+
+    .backup-tier-text {
+      font-size: 10px;
+      color: var(--text2);
+    }
+
+    /* ── Criteria ── */
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .criteria-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .criteria-pct {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .criteria-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .criteria-text {
+      font-size: 12px;
+      color: var(--text2);
+    }
+
+    .criteria-bar-bg {
+      height: 3px;
+      background: var(--surface2);
+      border-radius: 2px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .criteria-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px 0 0;
+      border-top: 1px solid var(--border);
+      margin-top: 48px;
+      font-size: 12px;
+      color: var(--text3);
+      font-family: var(--mono);
+    }
+
+    /* ── Animations on load ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fade-up 0.5s ease forwards;
+    }
+
+    @keyframes fade-up {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .kpi-card:nth-child(1) {
+      animation-delay: 0.05s;
+    }
+
+    .kpi-card:nth-child(2) {
+      animation-delay: 0.10s;
+    }
+
+    .kpi-card:nth-child(3) {
+      animation-delay: 0.15s;
+    }
+
+    .kpi-card:nth-child(4) {
+      animation-delay: 0.20s;
+    }
+
+    .kpi-card:nth-child(5) {
+      animation-delay: 0.25s;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .kpi-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .drp-phases {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .drp-phase::after {
+        display: none;
+      }
+
+      .criteria-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cluster-viz {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .backup-321 {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(15, 23, 42, 0.1);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="wrapper">
+
+    <!-- Header -->
+    <header class="fade-in">
+      <div class="header-tag">Tendencias Tecnológicas · Posgrado · Actividad Grupal</div>
+      <h1>Arquitectura Tecnológica Integrada<br><span>Hospital Universitario</span></h1>
+      <p class="header-sub">Propuesta que integra RPA, Clustering, Virtualización, DevOps/DevSecOps y Plan de
+        Recuperación ante Desastres en una infraestructura robusta, ágil y segura.</p>
+    </header>
+
+    <!-- KPI Strip -->
+    <div class="section-label">Indicadores clave de la propuesta</div>
+    <div class="kpi-strip">
+      <div class="kpi-card fade-in">
+        <div class="kpi-val">99.99%</div>
+        <div class="kpi-label">Disponibilidad objetivo</div>
+      </div>
+      <div class="kpi-card fade-in">
+        <div class="kpi-val">&lt; 1h</div>
+        <div class="kpi-label">RPO máximo</div>
+      </div>
+      <div class="kpi-card fade-in">
+        <div class="kpi-val">&lt; 4h</div>
+        <div class="kpi-label">RTO máximo</div>
+      </div>
+      <div class="kpi-card fade-in">
+        <div class="kpi-val">3</div>
+        <div class="kpi-label">Procesos RPA</div>
+      </div>
+      <div class="kpi-card fade-in">
+        <div class="kpi-val">6</div>
+        <div class="kpi-label">Nodos en cluster</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+       CAPA 1: RPA
+  ══════════════════════════════ -->
+    <div class="section-label">Arquitectura por capas — haz clic para expandir</div>
+
+    <div class="layer open" id="layer-rpa">
+      <div class="layer-header" onclick="toggleLayer('layer-rpa')">
+        <div class="layer-icon" style="background:var(--blue-bg);">🤖</div>
+        <div class="layer-meta">
+          <div class="layer-title">Capa 1 — Automatización Robótica de Procesos (RPA)</div>
+          <div class="layer-desc">Robots de software eliminan tareas manuales repetitivas en procesos hospitalarios
+            clave</div>
+        </div>
+        <span class="layer-tag badge-blue">RPA</span>
+        <span class="layer-chevron">▼</span>
+      </div>
+      <div class="layer-body">
+        <div class="comp-grid">
+          <div class="comp-card" onclick="toggleDetail('rpa-admision')">
+            <div class="comp-title">Proceso 1 — Admisiones</div>
+            <div class="comp-desc">Automatización completa del registro y asignación de cama desde triaje</div>
+            <div class="badge-row">
+              <span class="badge badge-green">Activo</span>
+              <span class="badge badge-blue">HIS integrado</span>
+            </div>
+          </div>
+          <div class="comp-card" onclick="toggleDetail('rpa-facturacion')">
+            <div class="comp-title">Proceso 2 — Facturación y glosas</div>
+            <div class="comp-desc">Conciliación automática entre HIS, ERP y aseguradoras, reduciendo errores de
+              codificación</div>
+            <div class="badge-row">
+              <span class="badge badge-green">–60% tiempo</span>
+              <span class="badge badge-amber">ICD-10</span>
+            </div>
+          </div>
+          <div class="comp-card" onclick="toggleDetail('rpa-farmacia')">
+            <div class="comp-title">Proceso 3 — Farmacia</div>
+            <div class="comp-desc">Validación de recetas, inventario y alertas de interacciones medicamentosas en tiempo
+              real</div>
+            <div class="badge-row">
+              <span class="badge badge-red">Alertas críticas</span>
+              <span class="badge badge-green">Inventario auto</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail: Admisión -->
+        <div class="detail-panel" id="detail-rpa-admision">
+          <div class="detail-header">
+            <div class="detail-title">Flujo RPA — Proceso de Admisiones</div>
+            <button class="close-btn" onclick="toggleDetail('rpa-admision')">cerrar ✕</button>
+          </div>
+          <div style="margin-bottom:14px;">
+            <div class="rpa-flow">
+              <div class="rpa-step">
+                <div class="rpa-step-num">01</div>
+                <div class="rpa-step-title">Triaje</div>
+                <div class="rpa-step-text">Robot captura datos vitales desde formulario digital</div>
+              </div>
+              <div class="rpa-step">
+                <div class="rpa-step-num">02</div>
+                <div class="rpa-step-title">Verificación</div>
+                <div class="rpa-step-text">Consulta a aseguradora vía API para validar cobertura</div>
+              </div>
+              <div class="rpa-step">
+                <div class="rpa-step-num">03</div>
+                <div class="rpa-step-title">Expediente</div>
+                <div class="rpa-step-text">Crea historia clínica en HIS con datos precargados</div>
+              </div>
+              <div class="rpa-step">
+                <div class="rpa-step-num">04</div>
+                <div class="rpa-step-title">Asignación</div>
+                <div class="rpa-step-text">Selecciona cama disponible según especialidad requerida</div>
+              </div>
+              <div class="rpa-step">
+                <div class="rpa-step-num">05</div>
+                <div class="rpa-step-title">Notificación</div>
+                <div class="rpa-step-text">Alerta al médico tratante y servicios de apoyo</div>
+              </div>
+            </div>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Herramienta RPA</div>
+              <div class="detail-item-text">UiPath o Automation Anywhere. Bot desplegado en VM dedicada con acceso
+                controlado al HIS (SAP Health o Meditech). Horario de ejecución: 24/7 sin intervención humana.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Métricas de éxito</div>
+              <div class="detail-item-text">Tiempo de admisión: de 25 min a 5 min. Reducción de errores de registro:
+                95%. Satisfacción del paciente: objetivo NPS +40 puntos respecto a proceso manual.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail: Facturación -->
+        <div class="detail-panel" id="detail-rpa-facturacion">
+          <div class="detail-header">
+            <div class="detail-title">Flujo RPA — Facturación y Glosas</div>
+            <button class="close-btn" onclick="toggleDetail('rpa-facturacion')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Integración con aseguradoras</div>
+              <div class="detail-item-text">Robot extrae datos de atención del HIS, codifica diagnósticos en ICD-10,
+                procedimientos en CPT/CUPS y envía liquidación electrónica. Respuesta en menos de 2 horas vs 3 días
+                manual.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Motor de glosas</div>
+              <div class="detail-item-text">Detecta automáticamente inconsistencias entre lo facturado y los servicios
+                prestados. Genera respuesta a glosa con evidencia clínica adjunta (notas, imágenes, laboratorios).</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Conciliación ERP</div>
+              <div class="detail-item-text">Actualización automática en SAP FI/CO o similar. Flujo de aprobación
+                digital. Genera reportes de cartera vencida y proyección de flujo de caja en tiempo real.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail: Farmacia -->
+        <div class="detail-panel" id="detail-rpa-farmacia">
+          <div class="detail-header">
+            <div class="detail-title">Flujo RPA — Gestión de Farmacia</div>
+            <button class="close-btn" onclick="toggleDetail('rpa-farmacia')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Validación de recetas</div>
+              <div class="detail-item-text">Verifica dosis, vía de administración y posibles interacciones contra base
+                de datos Vidal/Micromedex. Bloquea despacho y alerta al médico si detecta riesgo crítico.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Control de inventario</div>
+              <div class="detail-item-text">Monitoreo de stock en tiempo real. Genera órdenes de reposición automáticas
+                al cruzar punto de reorden. Integra con proveedores vía EDI para compras urgentes.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Trazabilidad</div>
+              <div class="detail-item-text">Registro completo: medicamento → proveedor → lote → paciente. Alerta
+                automática ante recall de la INVIMA/ANMAT. Informe mensual de consumo por servicio.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Connector -->
+    <div class="connector">
+      <div class="conn-line"></div>
+      <div class="conn-label">API Gateway · TLS 1.3 · Load Balancer</div>
+      <div class="conn-line right"></div>
+    </div>
+
+    <!-- ══════════════════════════════
+       CAPA 2: DevSecOps
+  ══════════════════════════════ -->
+    <div class="layer" id="layer-devsecops">
+      <div class="layer-header" onclick="toggleLayer('layer-devsecops')">
+        <div class="layer-icon" style="background:var(--purple-bg);">⚙️</div>
+        <div class="layer-meta">
+          <div class="layer-title">Capa 2 — DevOps / DevSecOps</div>
+          <div class="layer-desc">Pipeline de integración y entrega continua con seguridad embebida en cada etapa</div>
+        </div>
+        <span class="layer-tag badge-purple">DevSecOps</span>
+        <span class="layer-chevron">▼</span>
+      </div>
+      <div class="layer-body">
+
+        <!-- Pipeline visual -->
+        <div style="margin-bottom:16px;">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:8px;font-family:var(--mono);">PIPELINE CI/CD</div>
+          <div class="pipeline">
+            <div class="pipe-stage">
+              <div class="pipe-stage-name">CODE</div>
+              <div class="pipe-stage-tools">Git Flow<br>Branch policies</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-stage">
+              <div class="pipe-stage-name">BUILD</div>
+              <div class="pipe-stage-tools">Jenkins / GitLab CI<br>Docker build</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-stage" style="border-color:rgba(220, 38, 38, 0.3);">
+              <div class="pipe-stage-name" style="color:var(--red);">SAST</div>
+              <div class="pipe-stage-tools">SonarQube<br>OWASP DC</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-stage">
+              <div class="pipe-stage-name">TEST</div>
+              <div class="pipe-stage-tools">Unit + Integration<br>DAST · Pentest</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-stage">
+              <div class="pipe-stage-name">STAGE</div>
+              <div class="pipe-stage-tools">Aprobación manual<br>QA clínico</div>
+            </div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-stage" style="border-color:rgba(5, 150, 105, 0.3);">
+              <div class="pipe-stage-name" style="color:var(--green);">DEPLOY</div>
+              <div class="pipe-stage-tools">K8s blue/green<br>Rollback auto</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="comp-grid">
+          <div class="comp-card" onclick="toggleDetail('dev-ci')">
+            <div class="comp-title">Integración continua (CI)</div>
+            <div class="comp-desc">Cada commit activa análisis estático, pruebas y escaneo de dependencias
+              automáticamente</div>
+            <div class="badge-row">
+              <span class="badge badge-purple">GitLab CI</span>
+              <span class="badge badge-blue">SonarQube</span>
+            </div>
+          </div>
+          <div class="comp-card" onclick="toggleDetail('dev-cd')">
+            <div class="comp-title">Entrega continua (CD)</div>
+            <div class="comp-desc">Despliegue blue/green en Kubernetes con rollback automático ante fallo de health
+              check</div>
+            <div class="badge-row">
+              <span class="badge badge-green">Zero downtime</span>
+              <span class="badge badge-blue">K8s</span>
+            </div>
+          </div>
+          <div class="comp-card" onclick="toggleDetail('dev-sec')">
+            <div class="comp-title">Seguridad embebida (SecOps)</div>
+            <div class="comp-desc">SAST, DAST y análisis de contenedores en cada etapa. Cumplimiento HIPAA y normativa
+              local</div>
+            <div class="badge-row">
+              <span class="badge badge-amber">HIPAA</span>
+              <span class="badge badge-red">OWASP Top 10</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-dev-ci">
+          <div class="detail-header">
+            <div class="detail-title">Integración Continua — Detalle técnico</div>
+            <button class="close-btn" onclick="toggleDetail('dev-ci')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Control de versiones</div>
+              <div class="detail-item-text">Git Flow con ramas: main, develop, feature/*, hotfix/*. Política de Pull
+                Request: mínimo 2 revisores. Commits firmados (GPG). Repositorio en GitLab self-hosted dentro del
+                datacenter.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Análisis de calidad</div>
+              <div class="detail-item-text">SonarQube con Quality Gate: cobertura &gt;80%, 0 vulnerabilidades críticas,
+                0 code smells bloqueantes. OWASP Dependency-Check en cada build para detectar librerías con CVEs
+                conocidos.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Artefactos</div>
+              <div class="detail-item-text">Imágenes Docker almacenadas en Harbor (registry privado). Versionado
+                semántico (semver). Solo imágenes firmadas y escaneadas con Trivy pasan a stage.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-dev-cd">
+          <div class="detail-header">
+            <div class="detail-title">Entrega Continua — Estrategia de despliegue</div>
+            <button class="close-btn" onclick="toggleDetail('dev-cd')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Blue/Green deployment</div>
+              <div class="detail-item-text">Dos entornos idénticos en producción. El nuevo release se despliega en el
+                entorno inactivo (Green). El tráfico se migra gradualmente vía Nginx Ingress. Rollback en &lt;30
+                segundos.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Health checks y rollback</div>
+              <div class="detail-item-text">Kubernetes verifica readiness y liveness de cada pod. Si el nuevo deployment
+                falla 3 checks consecutivos, ArgoCD revierte automáticamente a la versión anterior sin intervención
+                humana.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">GitOps con ArgoCD</div>
+              <div class="detail-item-text">El estado de producción se define en repositorio Git (infraestructura como
+                código). Cualquier cambio manual en el cluster es detectado y revertido. Auditoría completa de quién
+                desplegó qué y cuándo.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-dev-sec">
+          <div class="detail-header">
+            <div class="detail-title">Seguridad Embebida — DevSecOps</div>
+            <button class="close-btn" onclick="toggleDetail('dev-sec')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">SAST (análisis estático)</div>
+              <div class="detail-item-text">SonarQube + Semgrep. Detecta inyecciones SQL, XSS, hardcoded credentials y
+                OWASP Top 10 en el código fuente antes del build. Bloquea pipeline si se detecta vulnerabilidad crítica.
+              </div>
+            </div>
+            <div>
+              <div class="detail-item-title">DAST (análisis dinámico)</div>
+              <div class="detail-item-text">OWASP ZAP en entorno de staging. Simula ataques reales contra la aplicación
+                desplegada. Genera reporte de hallazgos que el equipo de seguridad debe resolver antes del pase a
+                producción.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Cumplimiento normativo</div>
+              <div class="detail-item-text">Cifrado TLS 1.3 en tránsito, AES-256 en reposo. RBAC por rol clínico. MFA
+                obligatorio. Logs de auditoría inmutables en SIEM (Wazuh). Revisión de cumplimiento HIPAA trimestral.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Connector -->
+    <div class="connector">
+      <div class="conn-line"></div>
+      <div class="conn-label">SDN · VLAN segmentadas · Zero Trust Network</div>
+      <div class="conn-line right"></div>
+    </div>
+
+    <!-- ══════════════════════════════
+       CAPA 3: Virtualización y Clustering
+  ══════════════════════════════ -->
+    <div class="layer" id="layer-compute">
+      <div class="layer-header" onclick="toggleLayer('layer-compute')">
+        <div class="layer-icon" style="background:var(--green-bg);">🖥️</div>
+        <div class="layer-meta">
+          <div class="layer-title">Capa 3 — Virtualización & Clustering de Alta Disponibilidad</div>
+          <div class="layer-desc">Consolidación de servidores y cluster activo-activo de 6 nodos para garantizar
+            continuidad operacional</div>
+        </div>
+        <span class="layer-tag badge-green">99.99% uptime</span>
+        <span class="layer-chevron">▼</span>
+      </div>
+      <div class="layer-body">
+
+        <!-- Cluster visual -->
+        <div style="margin-bottom:16px;">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:8px;font-family:var(--mono);">CLUSTER
+            ACTIVO-ACTIVO — 6 NODOS</div>
+          <div class="cluster-viz">
+            <div class="cluster-node primary">
+              <div class="cluster-node-icon">🟦</div>
+              <div class="cluster-node-name">Nodo 1</div>
+              <div class="cluster-node-loc">DC Principal</div>
+            </div>
+            <div class="cluster-node primary">
+              <div class="cluster-node-icon">🟦</div>
+              <div class="cluster-node-name">Nodo 2</div>
+              <div class="cluster-node-loc">DC Principal</div>
+            </div>
+            <div class="cluster-node secondary">
+              <div class="cluster-node-icon">🟩</div>
+              <div class="cluster-node-name">Nodo 3</div>
+              <div class="cluster-node-loc">DC Campus</div>
+            </div>
+            <div class="cluster-node secondary">
+              <div class="cluster-node-icon">🟩</div>
+              <div class="cluster-node-name">Nodo 4</div>
+              <div class="cluster-node-loc">DC Campus</div>
+            </div>
+            <div class="cluster-node cloud">
+              <div class="cluster-node-icon">🟪</div>
+              <div class="cluster-node-name">Nodo 5</div>
+              <div class="cluster-node-loc">Cloud AWS</div>
+            </div>
+            <div class="cluster-node cloud">
+              <div class="cluster-node-icon">🟪</div>
+              <div class="cluster-node-name">Nodo 6</div>
+              <div class="cluster-node-loc">Cloud Azure</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:8px;">
+            <span class="badge badge-blue">🟦 DC Principal</span>
+            <span class="badge badge-green">🟩 DC Secundario (Campus)</span>
+            <span class="badge badge-purple">🟪 Cloud Híbrida</span>
+          </div>
+        </div>
+
+        <div class="comp-grid">
+          <div class="comp-card" onclick="toggleDetail('virt-vm')">
+            <div class="comp-title">Virtualización de servidores</div>
+            <div class="comp-desc">VMware vSphere + KVM. Ratio de consolidación 1:8. Migración en vivo sin downtime
+            </div>
+            <div class="badge-row">
+              <span class="badge badge-green">–40% CAPEX</span>
+              <span class="badge badge-blue">vMotion</span>
+            </div>
+          </div>
+          <div class="comp-card" onclick="toggleDetail('virt-cluster')">
+            <div class="comp-title">Clustering activo-activo</div>
+            <div class="comp-desc">Failover automático &lt;30 seg. Pacemaker + Corosync para servicios críticos clínicos
+            </div>
+            <div class="badge-row">
+              <span class="badge badge-green">Failover &lt;30s</span>
+              <span class="badge badge-amber">Pacemaker</span>
+            </div>
+          </div>
+          <div class="comp-card" onclick="toggleDetail('virt-k8s')">
+            <div class="comp-title">Orquestación de contenedores</div>
+            <div class="comp-desc">Kubernetes con auto-scaling horizontal. Microservicios clínicos y administrativos
+              desacoplados</div>
+            <div class="badge-row">
+              <span class="badge badge-blue">Auto-scaling</span>
+              <span class="badge badge-green">HPA</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-virt-vm">
+          <div class="detail-header">
+            <div class="detail-title">Virtualización — Arquitectura detallada</div>
+            <button class="close-btn" onclick="toggleDetail('virt-vm')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Hipervisor por carga</div>
+              <div class="detail-item-text">VMware vSphere Enterprise para cargas críticas (HIS, PACS, LIS, UCI). KVM
+                con libvirt para entornos de desarrollo, pruebas y formación universitaria. Ratio de consolidación
+                promedio 1:8.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Migración en vivo</div>
+              <div class="detail-item-text">vMotion permite mover VMs entre hosts físicos sin apagar. Durante
+                mantenimiento de servidores, los servicios clínicos continúan sin interrupción. Storage vMotion para
+                mover discos entre SANs.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Segmentación por VLAN</div>
+              <div class="detail-item-text">VLAN clínica (HIS, PACS, monitores UCI), VLAN administrativa, VLAN
+                investigación, VLAN estudiantes, VLAN IoT médico (monitores, bombas de infusión). Microsegmentación con
+                VMware NSX.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Optimización de recursos</div>
+              <div class="detail-item-text">DRS (Distributed Resource Scheduler) balancea carga automáticamente. Power
+                Management apaga hosts ociosos en horario nocturno. Reducción de consumo eléctrico estimada: 35%.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-virt-cluster">
+          <div class="detail-header">
+            <div class="detail-title">Clustering — Alta Disponibilidad</div>
+            <button class="close-btn" onclick="toggleDetail('virt-cluster')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Servicios en cluster (prioridad)</div>
+              <div class="detail-item-text">1° UCI y monitores cardíacos · 2° Urgencias y triaje · 3° Farmacia · 4°
+                Laboratorio (LIS) · 5° HIS general · 6° Imagenología (PACS) · 7° Administrativo. El orden define el
+                failover.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Balanceo de carga</div>
+              <div class="detail-item-text">HAProxy + Nginx Ingress. Health check cada 10 segundos. Nodo con 3 checks
+                fallidos se retira del pool y envía alerta a PagerDuty. El tráfico se redistribuye en los nodos activos
+                restantes.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Quórum y split-brain</div>
+              <div class="detail-item-text">Corosync garantiza quórum. En caso de partición de red, el grupo mayoritario
+                sigue activo (3 de 6 nodos mínimo). STONITH (Shoot The Other Node In The Head) evita conflictos de
+                datos.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-virt-k8s">
+          <div class="detail-header">
+            <div class="detail-title">Kubernetes — Microservicios hospitalarios</div>
+            <button class="close-btn" onclick="toggleDetail('virt-k8s')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Microservicios desplegados</div>
+              <div class="detail-item-text">Agenda médica online · Portal del paciente · API de integración con
+                aseguradoras · Notificaciones SMS/email · Generación de informes · Telemedicina · Bot de admisiones (RPA
+                interfaz).</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Auto-scaling (HPA)</div>
+              <div class="detail-item-text">En horas pico de urgencias, el servicio de admisiones escala de 2 a 12 pods
+                en 60 segundos. Métricas personalizadas: número de pacientes en cola, carga de CPU y latencia de
+                respuesta.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Secrets y config</div>
+              <div class="detail-item-text">HashiCorp Vault para gestión de secretos (claves de BD, tokens de API).
+                ConfigMaps para configuración por entorno. Nunca hardcoded en imágenes Docker. Rotación automática de
+                credenciales.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Connector -->
+    <div class="connector">
+      <div class="conn-line"></div>
+      <div class="conn-label">SAN Fibre Channel · NFS · S3 Object Storage</div>
+      <div class="conn-line right"></div>
+    </div>
+
+    <!-- ══════════════════════════════
+       CAPA 4: Datos y Respaldo
+  ══════════════════════════════ -->
+    <div class="layer" id="layer-data">
+      <div class="layer-header" onclick="toggleLayer('layer-data')">
+        <div class="layer-icon" style="background:var(--amber-bg);">🗄️</div>
+        <div class="layer-meta">
+          <div class="layer-title">Capa 4 — Datos, Persistencia y Seguridad</div>
+          <div class="layer-desc">Bases de datos en alta disponibilidad, estrategia de respaldo 3-2-1 y cumplimiento
+            normativo de datos clínicos</div>
+        </div>
+        <span class="layer-tag badge-amber">RPO &lt; 1h</span>
+        <span class="layer-chevron">▼</span>
+      </div>
+      <div class="layer-body">
+
+        <!-- Backup 3-2-1 -->
+        <div style="margin-bottom:16px;">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:8px;font-family:var(--mono);">ESTRATEGIA DE
+            RESPALDO 3-2-1</div>
+          <div class="backup-321">
+            <div class="backup-tier" style="border-top-color:var(--accent);">
+              <div class="backup-tier-num" style="color:var(--accent);">3</div>
+              <div class="backup-tier-label">Tres copias</div>
+              <div class="backup-tier-text">Siempre 3 versiones de los datos disponibles en todo momento</div>
+            </div>
+            <div class="backup-tier" style="border-top-color:var(--green);">
+              <div class="backup-tier-num" style="color:var(--green);">2</div>
+              <div class="backup-tier-label">Dos medios distintos</div>
+              <div class="backup-tier-text">SAN local + replicación a datacenter secundario vía Veeam</div>
+            </div>
+            <div class="backup-tier" style="border-top-color:var(--purple);">
+              <div class="backup-tier-num" style="color:var(--purple);">1</div>
+              <div class="backup-tier-label">Una copia offsite</div>
+              <div class="backup-tier-text">AWS S3 Glacier / Azure Blob Cold cifrado AES-256. 7 años de retención</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="comp-grid">
+          <div class="comp-card" onclick="toggleDetail('data-db')">
+            <div class="comp-title">Bases de datos clínicas</div>
+            <div class="comp-desc">PostgreSQL HA (Patroni) para HIS + MongoDB + MinIO para PACS (imágenes DICOM)</div>
+            <div class="badge-row">
+              <span class="badge badge-blue">Patroni</span>
+              <span class="badge badge-amber">DICOM</span>
+            </div>
+          </div>
+          <div class="comp-card" onclick="toggleDetail('data-analitica')">
+            <div class="comp-title">Analítica e inteligencia</div>
+            <div class="comp-desc">Data warehouse para epidemiología, investigación y toma de decisiones clínicas</div>
+            <div class="badge-row">
+              <span class="badge badge-purple">BigQuery</span>
+              <span class="badge badge-blue">ETL nocturno</span>
+            </div>
+          </div>
+          <div class="comp-card" onclick="toggleDetail('data-seg')">
+            <div class="comp-title">Seguridad y cumplimiento</div>
+            <div class="comp-desc">RBAC por rol clínico, MFA, cifrado extremo a extremo, anonimización para
+              investigación</div>
+            <div class="badge-row">
+              <span class="badge badge-amber">HIPAA</span>
+              <span class="badge badge-red">AES-256</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-data-db">
+          <div class="detail-header">
+            <div class="detail-title">Arquitectura de Bases de Datos</div>
+            <button class="close-btn" onclick="toggleDetail('data-db')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">HIS — PostgreSQL con Patroni</div>
+              <div class="detail-item-text">Cluster primary + 2 replicas. Patroni gestiona failover automático en &lt;30
+                seg. Réplicas de solo lectura para reportes sin afectar rendimiento de producción. Backup continuo con
+                pgBackRest.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">PACS — MongoDB + MinIO</div>
+              <div class="detail-item-text">Imágenes DICOM en MinIO (S3-compatible). Metadatos en MongoDB con índices
+                por paciente, fecha, modalidad y médico. Compresión sin pérdida JPEG 2000. Retención según protocolo
+                médico (mín 5 años).</div>
+            </div>
+            <div>
+              <div class="detail-item-title">LIS y Farmacia</div>
+              <div class="detail-item-text">PostgreSQL independiente para laboratorio clínico (LIS) y farmacia.
+                Replicación cross-datacenter. Integración HL7 FHIR con HIS principal para consolidar el expediente del
+                paciente.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-data-analitica">
+          <div class="detail-header">
+            <div class="detail-title">Analítica Clínica e Investigación</div>
+            <button class="close-btn" onclick="toggleDetail('data-analitica')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Data warehouse</div>
+              <div class="detail-item-text">BigQuery o Snowflake. Pipelines ETL nocturnos desde HIS, LIS, farmacia y
+                urgencias. Dashboards en Looker/Metabase para dirección hospitalaria con KPIs clínicos y financieros en
+                tiempo real.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Epidemiología y salud pública</div>
+              <div class="detail-item-text">Alertas automáticas ante brotes (clústeres de diagnósticos similares).
+                Reportes a autoridades sanitarias. Modelo predictivo de ocupación de camas (ML) para planificación de
+                recursos.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Investigación universitaria</div>
+              <div class="detail-item-text">Pipeline de anonimización/de-identificación DICOM y HL7. Datos sintéticos
+                para formación de residentes. API segura para proyectos de investigación aprobados por comité de ética.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-data-seg">
+          <div class="detail-header">
+            <div class="detail-title">Seguridad de Datos y Cumplimiento Normativo</div>
+            <button class="close-btn" onclick="toggleDetail('data-seg')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Control de acceso (RBAC)</div>
+              <div class="detail-item-text">Roles: médico tratante, residente, enfermera, auxiliar, administrativo,
+                investigador, auditor. Principio de mínimo privilegio. MFA obligatorio para acceso remoto y cuentas con
+                datos sensibles.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Cifrado</div>
+              <div class="detail-item-text">En tránsito: TLS 1.3. En reposo: AES-256 (LUKS en servidores físicos,
+                cifrado nativo en nube). Gestión de claves con HashiCorp Vault. Rotación automática de claves cada 90
+                días.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Auditoría y SIEM</div>
+              <div class="detail-item-text">Wazuh (SIEM open source) centraliza logs de todos los sistemas. Alertas en
+                tiempo real ante accesos sospechosos, intentos de escalada de privilegios o acceso masivo a expedientes
+                clínicos.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Connector -->
+    <div class="connector">
+      <div class="conn-line"></div>
+      <div class="conn-label">Red de replicación · Fibra óptica + 4G/5G backup</div>
+      <div class="conn-line right"></div>
+    </div>
+
+    <!-- ══════════════════════════════
+       CAPA 5: DRP
+  ══════════════════════════════ -->
+    <div class="layer" id="layer-drp">
+      <div class="layer-header" onclick="toggleLayer('layer-drp')">
+        <div class="layer-icon" style="background:var(--red-bg);">🛡️</div>
+        <div class="layer-meta">
+          <div class="layer-title">Capa 5 — Plan de Recuperación ante Desastres (DRP)</div>
+          <div class="layer-desc">Continuidad operacional ante fallos mayores con 4 fases de respuesta y sitio alterno
+            activo</div>
+        </div>
+        <span class="layer-tag badge-red">RTO &lt; 4h</span>
+        <span class="layer-chevron">▼</span>
+      </div>
+      <div class="layer-body">
+
+        <!-- DRP Phases -->
+        <div style="margin-bottom:16px;">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:8px;font-family:var(--mono);">FASES DE RESPUESTA
+            AL DESASTRE</div>
+          <div class="drp-phases">
+            <div class="drp-phase" style="border-color:rgba(220, 38, 38, 0.3);">
+              <div class="drp-phase-num">FASE 01</div>
+              <div class="drp-phase-title">Detección</div>
+              <div class="drp-phase-time" style="color:var(--red);">0 – 15 min</div>
+              <div class="drp-phase-text">Monitoreo detecta anomalía y alerta automática al equipo de respuesta vía
+                PagerDuty</div>
+            </div>
+            <div class="drp-phase" style="border-color:rgba(217, 119, 6, 0.3);">
+              <div class="drp-phase-num">FASE 02</div>
+              <div class="drp-phase-title">Activación</div>
+              <div class="drp-phase-time" style="color:var(--amber);">15 – 60 min</div>
+              <div class="drp-phase-text">Comité DRP declara desastre. Failover de DNS y activación del sitio alterno
+              </div>
+            </div>
+            <div class="drp-phase" style="border-color:rgba(37, 99, 235, 0.3);">
+              <div class="drp-phase-num">FASE 03</div>
+              <div class="drp-phase-title">Recuperación</div>
+              <div class="drp-phase-time" style="color:var(--accent);">1 – 4 horas</div>
+              <div class="drp-phase-text">Restauración priorizada: UCI → Urgencias → Farmacia → HIS → Administrativo
+              </div>
+            </div>
+            <div class="drp-phase" style="border-color:rgba(5, 150, 105, 0.3);">
+              <div class="drp-phase-num">FASE 04</div>
+              <div class="drp-phase-title">Normalización</div>
+              <div class="drp-phase-time" style="color:var(--green);">4 – 24 horas</div>
+              <div class="drp-phase-text">Retorno al sitio primario, sincronización de datos y análisis post-incidente
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="comp-grid">
+          <div class="comp-card" onclick="toggleDetail('drp-sitio')">
+            <div class="comp-title">Sitio alterno warm standby</div>
+            <div class="comp-desc">Datacenter secundario en campus + cloud híbrida como tercer nivel de resiliencia
+            </div>
+            <div class="badge-row">
+              <span class="badge badge-green">Warm standby</span>
+              <span class="badge badge-blue">500m distancia</span>
+            </div>
+          </div>
+          <div class="comp-card" onclick="toggleDetail('drp-conectividad')">
+            <div class="comp-title">Conectividad redundante</div>
+            <div class="comp-desc">Dos ISPs en fibra óptica + enlace 4G/5G de respaldo. BGP multihoming automático</div>
+            <div class="badge-row">
+              <span class="badge badge-amber">BGP failover</span>
+              <span class="badge badge-green">4G/5G backup</span>
+            </div>
+          </div>
+          <div class="comp-card" onclick="toggleDetail('drp-simulacros')">
+            <div class="comp-title">Pruebas y simulacros</div>
+            <div class="comp-desc">Failover técnico trimestral + tabletop exercises semestrales con la dirección
+              hospitalaria</div>
+            <div class="badge-row">
+              <span class="badge badge-blue">Trimestral</span>
+              <span class="badge badge-purple">Mejora continua</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-drp-sitio">
+          <div class="detail-header">
+            <div class="detail-title">Sitio Alterno — Arquitectura de Resiliencia</div>
+            <button class="close-btn" onclick="toggleDetail('drp-sitio')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Nivel 1 — DC Secundario (Warm Standby)</div>
+              <div class="detail-item-text">Ubicado a 500m del edificio principal en el campus universitario. Réplica en
+                tiempo real de todos los servicios críticos (retraso &lt;15 min). Activación automática ante fallo del
+                sitio primario. RTO: 30 minutos.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Nivel 2 — Cloud Híbrida (Cold Standby)</div>
+              <div class="detail-item-text">AWS y Azure como tercer nivel. Usado solo si ambos datacentros físicos
+                fallan (desastre mayor: terremoto, incendio). Cold standby con RTO de 4 horas. Costo optimizado con
+                instancias reservadas prepagas.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">DNS failover automático</div>
+              <div class="detail-item-text">Route 53 o Azure Traffic Manager detecta caída del sitio primario y redirige
+                tráfico al secundario en &lt;60 segundos. TTL de registros críticos configurado en 60 segundos para
+                failover rápido.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-drp-conectividad">
+          <div class="detail-header">
+            <div class="detail-title">Conectividad Redundante</div>
+            <button class="close-btn" onclick="toggleDetail('drp-conectividad')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Doble ISP en fibra</div>
+              <div class="detail-item-text">Dos proveedores de internet distintos, con accesos físicos independientes al
+                edificio (rutas de cableado separadas). BGP multihoming: si un ISP falla, el tráfico se enruta
+                automáticamente por el segundo en &lt;30 segundos.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Enlace 4G/5G de respaldo</div>
+              <div class="detail-item-text">Routers LTE de respaldo en UCI y urgencias para tráfico crítico (&lt;10
+                Mbps) si ambas fibras fallan. Prioridad: acceso a HIS de urgencias y teléfono IP. Costo muy bajo,
+                activación automática.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Interconexión entre datacentros</div>
+              <div class="detail-item-text">Fibra oscura dedicada entre DC principal y DC campus para replicación de
+                datos (1 Gbps). MPLS privado como respaldo. Latencia &lt;1 ms para replicación síncrona de servicios
+                críticos.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-drp-simulacros">
+          <div class="detail-header">
+            <div class="detail-title">Pruebas, Simulacros y Mejora Continua</div>
+            <button class="close-btn" onclick="toggleDetail('drp-simulacros')">cerrar ✕</button>
+          </div>
+          <div class="detail-grid">
+            <div>
+              <div class="detail-item-title">Failover técnico trimestral</div>
+              <div class="detail-item-text">Simulación real de caída del sitio primario durante ventana de mantenimiento
+                nocturna (domingo 2-4 AM). Se mide y documenta RTO/RPO real vs objetivo. Informe al comité directivo.
+              </div>
+            </div>
+            <div>
+              <div class="detail-item-title">Tabletop exercises semestrales</div>
+              <div class="detail-item-text">Ejercicio de escritorio con Dirección, Jefes de Servicio, TI y Seguridad.
+                Escenarios: ransomware, terremoto, fallo eléctrico prolongado, brecha de seguridad de datos. Decisiones
+                en tiempo real.</div>
+            </div>
+            <div>
+              <div class="detail-item-title">Ciclo de mejora continua</div>
+              <div class="detail-item-text">Cada simulacro genera informe de lecciones aprendidas. El plan DRP se revisa
+                y aprueba anualmente por el Comité de Continuidad del Negocio. Versión controlada en Git con historial
+                de cambios.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════
+       Criterios de evaluación
+  ══════════════════════════════ -->
+    <div style="margin-top:48px;">
+      <div class="section-label">Criterios de evaluación — Ficha didáctica</div>
+      <div class="criteria-grid">
+        <div class="criteria-card">
+          <div class="criteria-pct">40%</div>
+          <div>
+            <div class="criteria-title">Integración de los cinco temas</div>
+            <div class="criteria-text">RPA en 3 procesos clave · Clustering activo-activo de 6 nodos · Virtualización
+              con ratio 1:8 · Pipeline DevSecOps completo · DRP con 4 fases y sitio alterno</div>
+            <div class="criteria-bar-bg">
+              <div class="criteria-bar" style="width:100%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="criteria-card">
+          <div class="criteria-pct">30%</div>
+          <div>
+            <div class="criteria-title">Creatividad y aplicabilidad</div>
+            <div class="criteria-text">Propuesta realista para un hospital universitario real. Cada tecnología elegida
+              tiene justificación clínica y operativa. Costos estimados y beneficios medibles.</div>
+            <div class="criteria-bar-bg">
+              <div class="criteria-bar" style="width:75%;background:var(--accent3);"></div>
+            </div>
+          </div>
+        </div>
+        <div class="criteria-card">
+          <div class="criteria-pct">20%</div>
+          <div>
+            <div class="criteria-title">Claridad en la presentación</div>
+            <div class="criteria-text">Arquitectura por capas con conectores visibles. Detalle técnico accesible.
+              Métricas concretas (RPO, RTO, uptime, CAPEX) que facilitan la argumentación ante consultores externos.
+            </div>
+            <div class="criteria-bar-bg">
+              <div class="criteria-bar" style="width:50%;background:var(--amber);"></div>
+            </div>
+          </div>
+        </div>
+        <div class="criteria-card">
+          <div class="criteria-pct">10%</div>
+          <div>
+            <div class="criteria-title">Participación colaborativa</div>
+            <div class="criteria-text">Cada integrante del grupo puede explicar cualquier capa de la arquitectura. La
+              propuesta fue construida iterativamente con revisiones cruzadas entre los miembros del equipo.</div>
+            <div class="criteria-bar-bg">
+              <div class="criteria-bar" style="width:25%;background:var(--purple);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div style="margin-bottom:8px;">Hospital Universitario — Arquitectura Tecnológica Integrada</div>
+      <div>Asignatura: Tendencias Tecnológicas · Nivel: Posgrado · Trabajo grupal (120 min)</div>
+      <div style="margin-top:8px;color:var(--text3);">RPA · Clustering · Virtualización · DevOps/DevSecOps · DRP</div>
+    </footer>
+
+  </div>
+
+  <script>
+    function toggleLayer(id) {
+      const layer = document.getElementById(id);
+      layer.classList.toggle('open');
+    }
+
+    function toggleDetail(id) {
+      const panel = document.getElementById('detail-' + id);
+      const card = panel.previousElementSibling;
+      const isOpen = panel.classList.contains('open');
+
+      // Close all panels in the same layer body
+      const layerBody = panel.closest('.layer-body');
+      layerBody.querySelectorAll('.detail-panel').forEach(p => {
+        p.classList.remove('open');
+      });
+      layerBody.querySelectorAll('.comp-card').forEach(c => {
+        c.classList.remove('active');
+      });
+
+      if (!isOpen) {
+        panel.classList.add('open');
+        // Find the triggering card (the one before the panel)
+        // Walk backwards to find the comp-card
+        let prev = panel.previousElementSibling;
+        while (prev && !prev.classList.contains('comp-card')) {
+          prev = prev.previousElementSibling;
+        }
+      }
+
+      if (!isOpen) {
+        panel.classList.add('open');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // Staggered fade-in for layers
+    document.querySelectorAll('.layer').forEach((layer, i) => {
+      layer.style.opacity = '0';
+      layer.style.transform = 'translateY(12px)';
+      layer.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+      setTimeout(() => {
+        layer.style.opacity = '1';
+        layer.style.transform = 'translateY(0)';
+      }, 300 + i * 100);
+    });
+
+    document.querySelectorAll('.criteria-card').forEach((card, i) => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(12px)';
+      card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+      setTimeout(() => {
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, 700 + i * 80);
+    });
+  </script>
+</body>
+
+</html>
